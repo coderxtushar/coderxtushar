@@ -59,7 +59,7 @@
 
 ### `>` activity
 
-<img src="https://streak-stats.demolab.com?user=coderxtushar&background=0B0D0C&border=232925&ring=C6F432&fire=C6F432&currStreakNum=E9ECE7&sideNums=E9ECE7&currStreakLabel=C6F432&sideLabels=8B938D&dates=8B938D&stroke=232925&border_radius=18" width="100%" alt="GitHub streak">
+<img src="https://raw.githubusercontent.com/coderxtushar/coderxtushar/output/streak.svg" width="100%" alt="GitHub streak">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/coderxtushar/coderxtushar/output/snake-dark.svg">

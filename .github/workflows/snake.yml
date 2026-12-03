@@ -1,8 +1,10 @@
-name: contribution snake
+name: contribution snake and streak
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    # Hourly, so the streak card is never more than about an hour old.
+    # (Linked directly, streak-stats images sit in GitHub's image cache for up to 24h.)
+    - cron: "17 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,6 +17,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # Runs before snk: snk's Docker container leaves dist/ owned by root,
+      # so a later step could not write into it.
+      - name: Fetch streak card
+        env:
+          STREAK_URL: https://streak-stats.demolab.com?user=${{ github.repository_owner }}&background=0B0D0C&border=232925&ring=C6F432&fire=C6F432&currStreakNum=E9ECE7&sideNums=E9ECE7&currStreakLabel=C6F432&sideLabels=8B938D&dates=8B938D&stroke=232925&border_radius=18
+          PREVIOUS_URL: https://raw.githubusercontent.com/${{ github.repository }}/output/streak.svg
+        run: |
+          mkdir -p dist
+          code=$(curl -sSL --retry 3 --max-time 30 -w '%{http_code}' -o dist/streak.svg "$STREAK_URL") && rc=0 || rc=$?
+          if [ "$rc" = 0 ] && [ "$code" = 200 ] && grep -q "Longest Streak" dist/streak.svg; then
+            echo "Fetched a fresh streak card."
+          else
+            # Never publish an error card: keep the last good one instead.
+            echo "::warning::Streak service failed (curl exit $rc, HTTP $code), keeping the previous card."
+            curl -fsSL "$PREVIOUS_URL" -o dist/streak.svg \
+              || { rm -f dist/streak.svg; echo "::error::No previous streak card to fall back on."; }
+          fi
+
       - name: Generate snake SVGs
         uses: Platane/snk@v3
         with:
@@ -28,6 +48,6 @@ jobs:
         with:
           target_branch: output
           build_dir: dist
-          commit_message: update snake
+          commit_message: update snake and streak
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
