@@ -38,7 +38,12 @@ jobs:
           PREVIOUS_URL: https://raw.githubusercontent.com/${{ github.repository }}/output/streak.svg
         run: |
           mkdir -p dist
-          composer install -d streak-stats --no-dev --no-interaction --no-progress --quiet \
+          # Count days only up to today (UTC), as GitHub's own graph does. Upstream
+          # also counts tomorrow when it already has contributions, which put the
+          # streak a day ahead of the graph for commits made after midnight IST.
+          sed -i 's/ || (\$date == \$tomorrow && \$count > 0)//' streak-stats/src/stats.php
+          grep -qF 'if ($date <= $today) {' streak-stats/src/stats.php \
+            && composer install -d streak-stats --no-dev --no-interaction --no-progress --quiet \
             && (cd streak-stats/src && php -d display_errors=stderr \
                  -r 'parse_str(getenv("STREAK_QUERY"), $_GET); $_REQUEST = $_GET; require "index.php";') > dist/streak.svg \
             && rc=0 || rc=$?
